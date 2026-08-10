@@ -39,6 +39,9 @@ class RectMode extends React.Component {
         if (this.tool && nextProps.selectedItems !== this.props.selectedItems) {
             this.tool.onSelectionChanged(nextProps.selectedItems);
         }
+        if (this.tool && nextProps.rectRadius !== this.props.rectRadius) {
+            this.tool.setRadius(nextProps.rectRadius);
+        }
 
         if (nextProps.isRectModeActive && !this.props.isRectModeActive) {
             this.activateTool();
@@ -65,6 +68,7 @@ class RectMode extends React.Component {
             this.props.onUpdateImage
         );
         this.tool.setColorState(this.props.colorState);
+        this.tool.setRadius(this.props.rectRadius);
         this.tool.activate();
     }
     validateColorState () { // TODO move to shared class
@@ -139,6 +143,7 @@ RectMode.propTypes = {
     handleMouseDown: PropTypes.func.isRequired,
     isRectModeActive: PropTypes.bool.isRequired,
     onChangeFillColor: PropTypes.func.isRequired,
+    rectRadius: PropTypes.number.isRequired,
     onChangeStrokeColor: PropTypes.func.isRequired,
     onUpdateImage: PropTypes.func.isRequired,
     selectedItems: PropTypes.arrayOf(PropTypes.instanceOf(paper.Item)),
@@ -149,6 +154,7 @@ RectMode.propTypes = {
 const mapStateToProps = state => ({
     colorState: state.scratchPaint.color,
     isRectModeActive: state.scratchPaint.mode === Modes.RECT,
+    rectRadius: state.scratchPaint.rectRadius,
     selectedItems: state.scratchPaint.selectedItems
 });
 const mapDispatchToProps = dispatch => ({

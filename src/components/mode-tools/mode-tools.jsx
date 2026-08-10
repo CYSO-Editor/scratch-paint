@@ -8,6 +8,7 @@ import {changeBrushSize as changeEraserSize} from '../../reducers/eraser-mode';
 import {changeBitBrushSize} from '../../reducers/bit-brush-size';
 import {changeBitEraserSize} from '../../reducers/bit-eraser-size';
 import {setShapesFilled} from '../../reducers/fill-bitmap-shapes';
+import {changeRectRadius} from '../../reducers/rect-radius';
 
 import FontDropdown from '../../containers/font-dropdown.jsx';
 import LiveInputHOC from '../forms/live-input-hoc.jsx';
@@ -38,8 +39,11 @@ import bitOvalIcon from '../bit-oval-mode/oval.svg';
 import bitRectIcon from '../bit-rect-mode/rectangle.svg';
 import bitOvalOutlinedIcon from '../bit-oval-mode/oval-outlined.svg';
 import bitRectOutlinedIcon from '../bit-rect-mode/rectangle-outlined.svg';
+import cornerRadiusIcon from '../bit-rect-mode/rectangle-rounded.svg';
 
 import {MAX_STROKE_WIDTH} from '../../reducers/stroke-width';
+
+const MAX_RECT_RADIUS = 100;
 
 const LiveInput = LiveInputHOC(Input);
 const ModeToolsComponent = props => {
@@ -256,17 +260,13 @@ const ModeToolsComponent = props => {
             </div>
         );
     case Modes.BIT_RECT:
-        /* falls through */
-    case Modes.BIT_OVAL:
     {
-        const fillIcon = props.mode === Modes.BIT_RECT ? bitRectIcon : bitOvalIcon;
-        const outlineIcon = props.mode === Modes.BIT_RECT ? bitRectOutlinedIcon : bitOvalOutlinedIcon;
         return (
             <div className={classNames(props.className, styles.modeTools)}>
                 <InputGroup>
                     <LabeledIconButton
                         highlighted={props.fillBitmapShapes}
-                        imgSrc={fillIcon}
+                        imgSrc={bitRectIcon}
                         title={props.intl.formatMessage(messages.filled)}
                         onClick={props.onFillShapes}
                         gray
@@ -275,7 +275,63 @@ const ModeToolsComponent = props => {
                 <InputGroup>
                     <LabeledIconButton
                         highlighted={!props.fillBitmapShapes}
-                        imgSrc={outlineIcon}
+                        imgSrc={bitRectOutlinedIcon}
+                        title={props.intl.formatMessage(messages.outlined)}
+                        onClick={props.onOutlineShapes}
+                        gray
+                    />
+                </InputGroup>
+                {props.fillBitmapShapes ? null : (
+                    <InputGroup>
+                        <Label text={props.intl.formatMessage(messages.thickness)}>
+                            <LiveInput
+                                range
+                                small
+                                max={MAX_STROKE_WIDTH}
+                                min="1"
+                                type="number"
+                                value={props.bitBrushSize}
+                                onSubmit={props.onBitBrushSliderChange}
+                            />
+                        </Label>
+                    </InputGroup>)
+                }
+                <InputGroup>
+                    <img
+                        className={styles.modeToolsIcon}
+                        src={cornerRadiusIcon}
+                        draggable={false}
+                    />
+                    <LiveInput
+                        range
+                        small
+                        max={MAX_RECT_RADIUS}
+                        min="0"
+                        type="number"
+                        value={props.rectRadius}
+                        onSubmit={props.onRectRadiusChange}
+                    />
+                </InputGroup>
+            </div>
+        );
+    }
+    case Modes.BIT_OVAL:
+    {
+        return (
+            <div className={classNames(props.className, styles.modeTools)}>
+                <InputGroup>
+                    <LabeledIconButton
+                        highlighted={props.fillBitmapShapes}
+                        imgSrc={bitOvalIcon}
+                        title={props.intl.formatMessage(messages.filled)}
+                        onClick={props.onFillShapes}
+                        gray
+                    />
+                </InputGroup>
+                <InputGroup>
+                    <LabeledIconButton
+                        highlighted={!props.fillBitmapShapes}
+                        imgSrc={bitOvalOutlinedIcon}
                         title={props.intl.formatMessage(messages.outlined)}
                         onClick={props.onOutlineShapes}
                         gray
@@ -299,6 +355,27 @@ const ModeToolsComponent = props => {
             </div>
         );
     }
+    case Modes.RECT:
+        return (
+            <div className={classNames(props.className, styles.modeTools)}>
+                <InputGroup>
+                    <img
+                        className={styles.modeToolsIcon}
+                        src={cornerRadiusIcon}
+                        draggable={false}
+                    />
+                    <LiveInput
+                        range
+                        small
+                        max={MAX_RECT_RADIUS}
+                        min="0"
+                        type="number"
+                        value={props.rectRadius}
+                        onSubmit={props.onRectRadiusChange}
+                    />
+                </InputGroup>
+            </div>
+        );
     default:
         // Leave empty for now, if mode not supported
         return (
@@ -334,7 +411,9 @@ ModeToolsComponent.propTypes = {
     onOutlineShapes: PropTypes.func.isRequired,
     onPasteFromClipboard: PropTypes.func.isRequired,
     onPointPoints: PropTypes.func.isRequired,
-    onUpdateImage: PropTypes.func.isRequired
+    onRectRadiusChange: PropTypes.func.isRequired,
+    onUpdateImage: PropTypes.func.isRequired,
+    rectRadius: PropTypes.number
 };
 
 const mapStateToProps = state => ({
@@ -344,6 +423,7 @@ const mapStateToProps = state => ({
     bitBrushSize: state.scratchPaint.bitBrushSize,
     bitEraserSize: state.scratchPaint.bitEraserSize,
     brushValue: state.scratchPaint.brushMode.brushSize,
+    rectRadius: state.scratchPaint.rectRadius,
     clipboardItems: state.scratchPaint.clipboard.items,
     eraserValue: state.scratchPaint.eraserMode.brushSize
 });
@@ -356,6 +436,9 @@ const mapDispatchToProps = dispatch => ({
     },
     onBitEraserSliderChange: eraserSize => {
         dispatch(changeBitEraserSize(eraserSize));
+    },
+    onRectRadiusChange: radius => {
+        dispatch(changeRectRadius(radius));
     },
     onEraserSliderChange: eraserSize => {
         dispatch(changeEraserSize(eraserSize));

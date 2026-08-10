@@ -675,10 +675,35 @@ const floodFillAll = function (x, y, color, sourceContext, destContext) {
 };
 
 /**
- * @param {!paper.Shape.Rectangle} rect The rectangle to draw to the canvas
- * @param {!HTMLCanvas2DContext} context The context in which to draw
+ * @param {!CanvasRenderingContext2D} context The context in which to draw
+ * @param {number} x The x coordinate of the rectangle
+ * @param {number} y The y coordinate of the rectangle
+ * @param {number} width The width of the rectangle
+ * @param {number} height The height of the rectangle
+ * @param {number} radius The radius of the rounded corners
  */
-const fillRect = function (rect, context) {
+const roundedRectPath = function (context, x, y, width, height, radius) {
+    const r = Math.max(0, Math.min(radius, Math.abs(width) / 2, Math.abs(height) / 2));
+    context.beginPath();
+    context.moveTo(x + r, y);
+    context.arcTo(x + width, y, x + width, y + height, r);
+    context.arcTo(x + width, y + height, x, y + height, r);
+    context.arcTo(x, y + height, x, y, r);
+    context.arcTo(x, y, x + width, y, r);
+    context.closePath();
+};
+
+const fillRect = function (rect, context, radius) {
+    if (radius) {
+        context.save();
+        const matrix = rect.matrix;
+        context.transform(matrix.a, matrix.b, matrix.c, matrix.d, matrix.tx, matrix.ty);
+        roundedRectPath(context,
+            -rect.size.width / 2, -rect.size.height / 2, rect.size.width, rect.size.height, radius);
+        context.fill();
+        context.restore();
+        return;
+    }
     // No rotation component to matrix
     if (rect.matrix.b === 0 && rect.matrix.c === 0) {
         const width = rect.size.width * rect.matrix.a;
@@ -716,9 +741,24 @@ const fillRect = function (rect, context) {
 /**
  * @param {!paper.Shape.Rectangle} rect The rectangle to draw to the canvas
  * @param {!number} thickness The thickness of the outline
- * @param {!HTMLCanvas2DContext} context The context in which to draw
+ * @param {!CanvasRenderingContext2D} context The context in which to draw
+ * @param {number} radius The radius of the rounded corners
  */
-const outlineRect = function (rect, thickness, context) {
+const outlineRect = function (rect, thickness, context, radius) {
+    if (radius) {
+        context.save();
+        const matrix = rect.matrix;
+        context.lineWidth = thickness;
+        context.lineCap = 'round';
+        context.lineJoin = 'round';
+        context.strokeStyle = context.fillStyle;
+        context.transform(matrix.a, matrix.b, matrix.c, matrix.d, matrix.tx, matrix.ty);
+        roundedRectPath(context,
+            -rect.size.width / 2, -rect.size.height / 2, rect.size.width, rect.size.height, radius);
+        context.stroke();
+        context.restore();
+        return;
+    }
     const brushMark = getBrushMark(thickness, context.fillStyle);
     const roundedUpRadius = Math.ceil(thickness / 2);
     const drawFn = (x, y) => {
@@ -957,6 +997,7 @@ const commitRectToBitmap = function (rect, bitmap) {
     const tmpCanvas = createCanvas();
     const context = tmpCanvas.getContext('2d');
     const filled = rect.strokeWidth === 0;
+    const rounded = (rect.data && rect.data.radius) || 0;
 
     const canvasColor = _paperColorToCanvasStyle(filled ? rect.fillColor : rect.strokeColor, context);
     // If the color is null (e.g. fully transparent/"no fill"), don't bother drawing anything
@@ -965,9 +1006,9 @@ const commitRectToBitmap = function (rect, bitmap) {
     context.fillStyle = canvasColor;
 
     if (filled) {
-        fillRect(rect, context);
+        fillRect(rect, context, rounded);
     } else {
-        outlineRect(rect, rect.strokeWidth / paper.view.zoom, context);
+        outlineRect(rect, rect.strokeWidth / paper.view.zoom, context, rounded);
     }
     bitmap.drawImage(tmpCanvas, new paper.Point());
 };

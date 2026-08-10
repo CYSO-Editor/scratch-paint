@@ -47,6 +47,7 @@ class RectTool extends paper.Tool {
         this.rect = null;
         this.color = null;
         this.active = false;
+        this._radius = 0;
     }
     getHitOptions () {
         return {
@@ -92,6 +93,9 @@ class RectTool extends paper.Tool {
     setColor (color) {
         this.color = color;
         if (this.rect) this.styleRect();
+    }
+    setRadius (radius) {
+        this._radius = radius;
     }
     setFilled (filled) {
         if (this.filled === filled) return;
@@ -144,7 +148,8 @@ class RectTool extends paper.Tool {
         this.rect = new paper.Shape.Rectangle(baseRect);
         this.rect.strokeJoin = 'round';
         this.rect.strokeScaling = false;
-        this.rect.data = {zoomLevel: paper.view.zoom};
+        this.rect.data = {zoomLevel: paper.view.zoom, radius: this._radius};
+        this.rect.radius = this._radius;
         this.styleRect();
 
         if (event.modifiers.alt) {

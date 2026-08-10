@@ -44,6 +44,9 @@ class BitRectMode extends React.Component {
                     nextProps.zoom !== this.props.zoom) {
                 this.tool.setThickness(nextProps.thickness);
             }
+            if (nextProps.rectRadius !== this.props.rectRadius) {
+                this.tool.setRadius(nextProps.rectRadius);
+            }
         }
 
         if (nextProps.isRectModeActive && !this.props.isRectModeActive) {
@@ -76,6 +79,7 @@ class BitRectMode extends React.Component {
         this.tool.setColor(this.props.color);
         this.tool.setFilled(this.props.filled);
         this.tool.setThickness(this.props.thickness);
+        this.tool.setRadius(this.props.rectRadius);
         this.tool.activate();
     }
     deactivateTool () {
@@ -100,6 +104,7 @@ BitRectMode.propTypes = {
     handleMouseDown: PropTypes.func.isRequired,
     isRectModeActive: PropTypes.bool.isRequired,
     onChangeFillColor: PropTypes.func.isRequired,
+    rectRadius: PropTypes.number.isRequired,
     onUpdateImage: PropTypes.func.isRequired,
     selectedItems: PropTypes.arrayOf(PropTypes.instanceOf(paper.Item)),
     setCursor: PropTypes.func.isRequired,
@@ -112,6 +117,7 @@ const mapStateToProps = state => ({
     color: state.scratchPaint.color.fillColor,
     filled: state.scratchPaint.fillBitmapShapes,
     isRectModeActive: state.scratchPaint.mode === Modes.BIT_RECT,
+    rectRadius: state.scratchPaint.rectRadius,
     selectedItems: state.scratchPaint.selectedItems,
     thickness: state.scratchPaint.bitBrushSize,
     zoom: state.scratchPaint.viewBounds.scaling.x
